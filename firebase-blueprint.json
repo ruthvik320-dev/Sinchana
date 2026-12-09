@@ -1,0 +1,436 @@
+{
+  "entities": {
+    "DonorProfile": {
+      "title": "Donor Profile",
+      "description": "Private authenticated donor registration profile unlocked after passing the pre-screening health questionnaire.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID matching the document ID."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Donor full display name."
+        },
+        "bloodType": {
+          "type": "string",
+          "enum": ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"],
+          "description": "Donor ABO/Rh blood group."
+        },
+        "city": {
+          "type": "string",
+          "description": "Donor primary city for local blood drive matching."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Private donor contact phone number."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Donor age in years (18-65)."
+        },
+        "weightKg": {
+          "type": "integer",
+          "description": "Donor body weight in kilograms (>= 50)."
+        },
+        "screeningPassed": {
+          "type": "boolean",
+          "description": "True when the pre-screening health questionnaire was passed."
+        },
+        "availableToDonate": {
+          "type": "boolean",
+          "description": "Whether the donor is currently active and available."
+        },
+        "smsAlertsEnabled": {
+          "type": "boolean",
+          "description": "Whether the donor opted into automated Twilio SMS alerts for critical requests in their city."
+        },
+        "totalDonations": {
+          "type": "integer",
+          "description": "Count of completed donations."
+        },
+        "lastScreenedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest pre-screening pass (FieldValue.serverTimestamp())."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when donor profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when donor profile was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "bloodType",
+        "city",
+        "phone",
+        "age",
+        "weightKg",
+        "screeningPassed",
+        "availableToDonate",
+        "smsAlertsEnabled",
+        "totalDonations",
+        "lastScreenedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SmsAlertRecord": {
+      "title": "SMS Alert Record",
+      "description": "Per-donor delivery log for automated Twilio SMS notifications triggered by critical city blood requests.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "requestId": { "type": "string" },
+        "city": { "type": "string" },
+        "hospitalName": { "type": "string" },
+        "bloodType": { "type": "string" },
+        "recipientMasked": { "type": "string" },
+        "messagePreview": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["SENT", "FAILED", "UNCONFIGURED"]
+        },
+        "providerSid": { "type": "string" },
+        "errorDetail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "requestId",
+        "city",
+        "hospitalName",
+        "bloodType",
+        "recipientMasked",
+        "messagePreview",
+        "status",
+        "providerSid",
+        "errorDetail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScreeningRecord": {
+      "title": "Pre-Screening Health Record",
+      "description": "Pre-screening eligibility quiz result evaluating weight, age, recent travel, medical history, and donation interval.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner user UID."
+        },
+        "ageYears": {
+          "type": "integer",
+          "description": "Reported age in years."
+        },
+        "weightKg": {
+          "type": "integer",
+          "description": "Reported weight in kilograms."
+        },
+        "recentTravelRisk": {
+          "type": "boolean",
+          "description": "True if traveled to a high-risk/malaria-endemic area in the last 3 months."
+        },
+        "medicalConditionRisk": {
+          "type": "boolean",
+          "description": "True if recent fever, infection, surgery within 6 months, or disqualifying medical history."
+        },
+        "recentDonationWithin56Days": {
+          "type": "boolean",
+          "description": "True if whole blood was donated in the past 56 days."
+        },
+        "eligible": {
+          "type": "boolean",
+          "description": "Final computed eligibility result."
+        },
+        "deferralReason": {
+          "type": "string",
+          "description": "Summary reason if deferred, empty string if eligible."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when quiz was submitted."
+        }
+      },
+      "required": [
+        "userId",
+        "ageYears",
+        "weightKg",
+        "recentTravelRisk",
+        "medicalConditionRisk",
+        "recentDonationWithin56Days",
+        "eligible",
+        "deferralReason",
+        "createdAt"
+      ]
+    },
+    "BloodRequest": {
+      "title": "Blood Request",
+      "description": "Real-time hospital or clinic blood request tracked by donors.",
+      "type": "object",
+      "properties": {
+        "requesterId": {
+          "type": "string",
+          "description": "UID of authenticated user who created the request."
+        },
+        "requesterName": {
+          "type": "string",
+          "description": "Display name of requester or coordinator."
+        },
+        "hospitalName": {
+          "type": "string",
+          "description": "Target hospital or blood bank name."
+        },
+        "city": {
+          "type": "string",
+          "description": "City name where the blood is needed."
+        },
+        "bloodType": {
+          "type": "string",
+          "enum": ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"],
+          "description": "Requested blood group."
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["CRITICAL", "URGENT", "STANDARD"],
+          "description": "Urgency tier."
+        },
+        "unitsNeeded": {
+          "type": "integer",
+          "description": "Total units requested (1-20)."
+        },
+        "unitsFulfilled": {
+          "type": "integer",
+          "description": "Units pledged or fulfilled so far."
+        },
+        "pledgeCount": {
+          "type": "integer",
+          "description": "Number of donor pledges committed."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "IN_PROGRESS", "FULFILLED", "CANCELLED"],
+          "description": "Lifecycle status of the request."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "True when status is OPEN or IN_PROGRESS."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional ward or coordination notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "requesterId",
+        "requesterName",
+        "hospitalName",
+        "city",
+        "bloodType",
+        "urgency",
+        "unitsNeeded",
+        "unitsFulfilled",
+        "pledgeCount",
+        "status",
+        "active",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DonationPledge": {
+      "title": "Donation Pledge",
+      "description": "Donor commitment linked to a specific blood request.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "Parent blood request document ID."
+        },
+        "requesterId": {
+          "type": "string",
+          "description": "Denormalized requester UID for local rule checks."
+        },
+        "donorId": {
+          "type": "string",
+          "description": "Authenticated donor UID matching document ID."
+        },
+        "donorName": {
+          "type": "string",
+          "description": "Donor name."
+        },
+        "donorBloodType": {
+          "type": "string",
+          "enum": ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"],
+          "description": "Donor blood type."
+        },
+        "hospitalName": {
+          "type": "string",
+          "description": "Target hospital name."
+        },
+        "city": {
+          "type": "string",
+          "description": "City name."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PLEDGED", "COMPLETED"],
+          "description": "Pledge status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "requestId",
+        "requesterId",
+        "donorId",
+        "donorName",
+        "donorBloodType",
+        "hospitalName",
+        "city",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DonationStation": {
+      "title": "Donation Station",
+      "description": "Blood donating center with city name, map coordinates, and live blood group unit availability.",
+      "type": "object",
+      "properties": {
+        "createdBy": {
+          "type": "string",
+          "description": "UID of user who registered the station."
+        },
+        "name": {
+          "type": "string",
+          "description": "Station or blood bank name."
+        },
+        "city": {
+          "type": "string",
+          "description": "Blood available station city name."
+        },
+        "address": {
+          "type": "string",
+          "description": "Street address."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Geographic latitude."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Geographic longitude."
+        },
+        "hours": {
+          "type": "string",
+          "description": "Operating hours."
+        },
+        "contactLabel": {
+          "type": "string",
+          "description": "Station front-desk phone label."
+        },
+        "availableBloodTypes": {
+          "type": "array",
+          "description": "Blood types currently in stock at this station."
+        },
+        "unitsOPlus": { "type": "integer" },
+        "unitsOMinus": { "type": "integer" },
+        "unitsAPlus": { "type": "integer" },
+        "unitsAMinus": { "type": "integer" },
+        "unitsBPlus": { "type": "integer" },
+        "unitsBMinus": { "type": "integer" },
+        "unitsABPlus": { "type": "integer" },
+        "unitsABMinus": { "type": "integer" },
+        "publicListed": {
+          "type": "boolean",
+          "description": "True when listed in the station directory."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "createdBy",
+        "name",
+        "city",
+        "address",
+        "latitude",
+        "longitude",
+        "hours",
+        "contactLabel",
+        "availableBloodTypes",
+        "unitsOPlus",
+        "unitsOMinus",
+        "unitsAPlus",
+        "unitsAMinus",
+        "unitsBPlus",
+        "unitsBMinus",
+        "unitsABPlus",
+        "unitsABMinus",
+        "publicListed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/donors/{userId}": {
+      "schema": { "$ref": "#/entities/DonorProfile" },
+      "description": "Private donor profile isolated strictly to the owning user."
+    },
+    "/users/{userId}/screenings/{screeningId}": {
+      "schema": { "$ref": "#/entities/ScreeningRecord" },
+      "description": "Pre-screening health questionnaire audit trail for a user."
+    },
+    "/users/{userId}/sms_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SmsAlertRecord" },
+      "description": "Automated Twilio SMS alert delivery logs scoped to the donor."
+    },
+    "/blood_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/BloodRequest" },
+      "description": "Shared real-time blood request tracking board."
+    },
+    "/blood_requests/{requestId}/pledges/{donorId}": {
+      "schema": { "$ref": "#/entities/DonationPledge" },
+      "description": "Donor commitments for a specific blood request."
+    },
+    "/stations/{stationId}": {
+      "schema": { "$ref": "#/entities/DonationStation" },
+      "description": "Blood donation centers with city names, coordinates, and blood group stock."
+    }
+  }
+}

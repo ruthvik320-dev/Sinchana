@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">PulseLink</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_requests">Requests</string>
+    <string name="nav_centers">Centers</string>
+    <string name="nav_donor">Donor</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="screening_title">Donor Pre-Screening Quiz</string>
+    <string name="donor_registration_title">Complete Donor Profile</string>
+    <string name="new_request_title">Broadcast Blood Request</string>
+    <string name="add_station_title">Register Donation Station</string>
+</resources>

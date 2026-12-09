@@ -1,0 +1,8 @@
+{
+  "name": "PulseLink",
+  "description": "Blood donation management with eligibility pre-screening, donor registration, real-time blood request tracking, and city donation center mapping.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
